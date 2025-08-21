@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Campaign Feedback Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <link rel="icon" href="favicon.png" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32">
+  <link rel="icon" href="favicon-16.png" sizes="16x16">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    :root { --primary:#000000; --secondary:#F8CE43; --accent:#000000; --bg:#FFDE5B; --surface:#FFFFFF; --text:#000000; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Roboto',sans-serif; background:var(--bg); color:var(--text); padding:1rem; }
+    header { position:relative; display:flex; align-items:center; justify-content:center; background:var(--primary); color:var(--surface); padding:1rem 0; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+    header .logo { position:absolute; left:1rem; top:50%; transform:translateY(-50%); width:130px; height:auto;}
+    header h1 { font-weight:700; font-size:1.75rem; }
+    header p { opacity:.85; margin-top:.25rem; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); gap:1rem; margin-top:1rem; }
+    .card { background:var(--surface); border-radius:8px; padding:1rem; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:transform .2s, box-shadow .2s; }
+    .card:hover { transform:translateY(-4px); box-shadow:0 8px 20px rgba(0,0,0,0.15); }
+    .card h3 { color:var(--secondary); margin-bottom:.75rem; font-weight:500; }
+    .table-container { overflow-x:auto; margin-bottom:.75rem; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th,td { text-align:left; padding:.5rem; border-bottom:1px solid #ddd; }
+    th { background:var(--bg); }
+    ul { list-style:inside disc; font-size:.9rem; margin-bottom:.75rem; padding-left:.5rem; }
+    ul li { margin-bottom:.5rem; }
+    canvas { display:block; width:100%; height:250px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.png" alt="Company Logo" class="logo">
+    <div>
+      <h1>Demandbase</h1>
+      <p>Campaign Feedback Dashboard</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Top 5 Countries -->
+    <div class="card">
+      <h3>Top 5 Countries (% of comments)</h3>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Rank</th><th>Country</th><th>% of Total</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>United States</td><td>61.0%</td></tr>
+            <tr><td>2</td><td>United Kingdom</td><td>8.9%</td></tr>
+            <tr><td>3</td><td>Canada</td><td>5.2%</td></tr>
+            <tr><td>4</td><td>Nigeria</td><td>2.2%</td></tr>
+            <tr><td>5</td><td>Spain</td><td>1.8%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <canvas id="geoChart"></canvas>
+    </div>
+
+    <!-- Feedback Distribution -->
+    <div class="card">
+      <h3>Feedback Distribution</h3>
+      <ul>
+        <li>None – 70.4%</li>
+        <li>Criticism – <b>4.6%</b></li>
+        <li>Interest – <b>7.7%</b></li>
+        <li>Feature – 6.4%</li>
+      </ul>
+      <canvas id="feedbackChart"></canvas>
+    </div>
+
+    <!-- Roles / Seniority Breakdown -->
+    <div class="card">
+      <h3>Roles / Seniority Breakdown</h3>
+      <ul>
+        <li>C-level – 44.8%</li>
+        <li>Individual Contributor – 36.7%</li>
+        <li>Manager – 10.1%</li>
+        <li>VP/Director – 8.4%</li>
+      </ul>
+      <canvas id="rolesChart"></canvas>
+    </div>
+
+    <!-- Strategic Keyword Mentions -->
+    <div class="card">
+      <h3>Strategic Keyword Mentions</h3>
+      <ul>
+        <li>Intent signals</li>
+        <li>Account coverage</li>
+        <li>Personalization</li>
+        <li>Decision makers</li>
+        <li>Segmentation</li>
+        <li>Buying group</li>
+        <li>Data quality</li>
+        <li>Pipeline prioritization</li>
+        <li>Engagement</li>
+        <li>Outreach timing</li>
+      </ul>
+    </div>
+
+    <!-- Themes Detected -->
+    <div class="card">
+      <h3>Themes Detected</h3>
+      <ul>
+        <li>Timely and actionable intent signals are crucial for success</li>
+        <li>Accurate data and reliable coverage are essential</li>
+        <li>Effective personalization drives higher engagement</li>
+        <li>Identifying and reaching decision makers in accounts is a challenge</li>
+        <li>Segmentation and buying group engagement matter for results</li>
+        <li>Pipeline prioritization improves conversion</li>
+        <li>Cross-team collaboration between sales and marketing is needed</li>
+        <li>Better outreach timing impacts outcomes</li>
+      </ul>
+    </div>
+
+    <!-- Key Feature Requests -->
+    <div class="card">
+      <h3>Key Feature Requests</h3>
+      <ul>
+        <li>Comparing multiple offers before making a decision</li>
+        <li>Asking key questions before demos to gather info early</li>
+        <li>Vendors helping buyers identify the right questions to ask</li>
+        <li>Engagement with lapsed customers or prospects</li>
+        <li>Better support for dynamic segmentation and targeting</li>
+        <li>Clear mapping of decision makers before following up</li>
+        <li>More granular, person-based signals (vs. account-based)</li>
+        <li>Tools for tracking and re-engaging past users or champions</li>
+      </ul>
+    </div>
+
+    <!-- Main Criticisms -->
+    <div class="card">
+      <h3>Main Criticisms</h3>
+      <ul>
+        <li>Intent data loses value if not acted on quickly and prioritized</li>
+        <li>Some tools, including Demandbase, don’t deliver signals fast enough</li>
+        <li>Data quality and reliability can be inconsistent</li>
+        <li>Video and content formats lack engaging hooks</li>
+        <li>Not all outreach signals are actionable without context</li>
+        <li>Confusion about first- vs. third-party intent data value</li>
+        <li>Managing complex buying groups is difficult</li>
+      </ul>
+    </div>
+
+    <!-- User Recommendations -->
+    <div class="card">
+      <h3>User Recommendations</h3>
+      <ul>
+        <li>Leverage intent signals for smarter outreach</li>
+        <li>Prioritize signals when accounts show mixed intent</li>
+        <li>Research the tech stack before initial contact</li>
+        <li>Monitor if prospects check competitors or alternatives</li>
+        <li>Identify all relevant contacts in each account</li>
+        <li>Re-engage closed-lost opportunities from past years</li>
+        <li>Send simple, personalized outreach messages</li>
+      </ul>
+    </div>
+
+    <!-- User Expectations -->
+    <div class="card">
+      <h3>User Expectations</h3>
+      <ul>
+        <li>More transparent and actionable intent data</li>
+        <li>Reliable, accurate enrichment and segmentation</li>
+        <li>Easy identification of decision makers and buying groups</li>
+        <li>Faster access to critical account signals</li>
+        <li>Support for multi-threaded, complex deals</li>
+        <li>Personalization that adapts to the buyer's journey</li>
+        <li>Stronger collaboration between sales and marketing teams</li>
+        <li>Clear, focused reporting and ROI measurement</li>
+      </ul>
+    </div>
+
+    <!-- === REACTIONS SECTION === -->
+
+    <!-- Reaction Types -->
+    <div class="card">
+      <h3>Reaction Types Distribution</h3>
+      <ul>
+        <li>LIKE – 48.3%</li>
+        <li>EMPATHY – 27.6%</li>
+        <li>ENTERTAINMENT – 13.8%</li>
+        <li>CELEBRATE – 6.9%</li>
+        <li>SUPPORT – 3.4%</li>
+      </ul>
+      <canvas id="reactionTypeChart"></canvas>
+    </div>
+
+    <!-- Top 5 Countries (by reactions) -->
+    <div class="card">
+      <h3>Top 5 Countries (% of reactions)</h3>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Rank</th><th>Country</th><th>% of Total</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>United States</td><td>39.7%</td></tr>
+            <tr><td>2</td><td>India</td><td>12.1%</td></tr>
+            <tr><td>3</td><td>United Kingdom</td><td>8.6%</td></tr>
+            <tr><td>4</td><td>Canada</td><td>7.8%</td></tr>
+            <tr><td>5</td><td>Nigeria</td><td>4.3%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <canvas id="countryReactionChart"></canvas>
+    </div>
+
+    <!-- Top 5 Industries (by reactions) -->
+    <div class="card">
+      <h3>Top 5 Industries (% of reactions)</h3>
+      <ul>
+        <li>Computer Software – 17.2%</li>
+        <li>Marketing & Advertising – 13.8%</li>
+        <li>Information Technology & Services – 12.1%</li>
+        <li>Financial Services – 8.6%</li>
+        <li>Management Consulting – 6.9%</li>
+      </ul>
+      <canvas id="industryReactionChart"></canvas>
+    </div>
+
+    <!-- Seniority Breakdown -->
+    <div class="card">
+      <h3>Roles / Seniority Breakdown (Reactions)</h3>
+      <ul>
+        <li>Individual Contributor – 52.6%</li>
+        <li>C-level – 26.7%</li>
+        <li>Manager – 13.8%</li>
+        <li>VP/Director – 6.9%</li>
+      </ul>
+      <canvas id="seniorityReactionChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const style = getComputedStyle(document.documentElement);
+    const palette = {
+      primary:   style.getPropertyValue('--primary').trim(),
+      secondary: style.getPropertyValue('--secondary').trim(),
+      accent:    style.getPropertyValue('--accent').trim()
+    };
+
+    function makeGradient(ctx, color) {
+      const grad = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+      grad.addColorStop(0, color + 'CC');
+      grad.addColorStop(0.7, color + '88');
+      grad.addColorStop(1, color + '33');
+      return grad;
+    }
+
+    const commonOptions = {
+      plugins: {
+        datalabels: {
+          color: palette.accent,
+          anchor: 'end',
+          align: 'top',
+          font: { weight: 'bold', size: 12 },
+          formatter: v => v + '%'
+        },
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: palette.primary,
+          titleColor: '#FFF',
+          bodyColor: '#FFF',
+          cornerRadius: 4,
+          padding: 8
+        }
+      },
+      animation: { duration: 1000, easing: 'easeOutQuart' },
+      scales: {
+        x: { ticks: { color: palette.accent }, grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          ticks: { color: palette.accent, callback: v => v + '%' },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        }
+      }
+    };
+
+    function createBar(id, labels, data, color) {
+      const ctx = document.getElementById(id).getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        plugins: [ChartDataLabels],
+        data: { labels, datasets: [{ data, backgroundColor: makeGradient(ctx, color), borderColor: color, borderWidth: 2, borderRadius: 6 }] },
+        options: commonOptions
+      });
+    }
+    function createDoughnut(id, labels, data, colors) {
+      const ctx = document.getElementById(id).getContext('2d');
+      new Chart(ctx, {
+        type: 'doughnut',
+        plugins: [ChartDataLabels],
+        data: { labels, datasets: [{ data, backgroundColor: colors, hoverOffset: 8 }] },
+        options: {
+          ...commonOptions,
+          cutout: '60%',
+          plugins: {
+            ...commonOptions.plugins,
+            legend: { display: true, position: 'bottom', labels: { color: palette.accent } }
+          }
+        }
+      });
+    }
+
+    // DATA ARRAYS (from your real data!)
+    // Feedback dashboard
+    const geoLabels = ["United States", "United Kingdom", "Canada", "Nigeria", "Spain"];
+    const geoValues = [61.0, 8.9, 5.2, 2.2, 1.8];
+    const fbLabels  = ["None", "Criticism", "Interest", "Feature"];
+    const fbValues  = [70.4, 4.6, 7.7, 6.4];
+    const roleLabels= ["C-level", "Individual Contributor", "Manager", "VP/Director"];
+    const roleValues= [44.8, 36.7, 10.1, 8.4];
+
+    // Reactions dashboard
+    const reactionLabels = ["LIKE","EMPATHY","ENTERTAINMENT","CELEBRATE","SUPPORT"];
+    const reactionValues = [48.3,27.6,13.8,6.9,3.4];
+    const countryLabels = ["United States","India","United Kingdom","Canada","Nigeria"];
+    const countryValues = [39.7,12.1,8.6,7.8,4.3];
+    const industryLabels = ["Computer Software","Marketing & Advertising","Information Technology & Services","Financial Services","Management Consulting"];
+    const industryValues = [17.2,13.8,12.1,8.6,6.9];
+    const seniorityLabels = ["Individual Contributor","C-level","Manager","VP/Director"];
+    const seniorityValues = [52.6,26.7,13.8,6.9];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Feedback dashboards
+      createBar('geoChart', geoLabels, geoValues, palette.primary);
+      createDoughnut('feedbackChart', fbLabels, fbValues, [palette.primary,palette.secondary,palette.accent,'#888']);
+      createBar('rolesChart', roleLabels, roleValues, palette.accent);
+
+      // Reactions dashboards
+      createDoughnut('reactionTypeChart', reactionLabels, reactionValues, [palette.primary,palette.secondary,palette.accent,'#888','#f8f8f8']);
+      createBar('countryReactionChart', countryLabels, countryValues, palette.primary);
+      createBar('industryReactionChart', industryLabels, industryValues, palette.secondary);
+      createBar('seniorityReactionChart', seniorityLabels, seniorityValues, palette.accent);
+    });
+  </script>
+</body>
+</html>
